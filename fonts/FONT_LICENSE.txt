@@ -1,0 +1,4 @@
+Neo둥근모 (NeoDunggeunmo) - https://github.com/neodgm/neodgm
+Original font released into the public domain by Jungtae Kim in the 1990s.
+Conversion and additional character design by Dalgona.
+Licensed under the SIL Open Font License 1.1 (https://scripts.sil.org/OFL).
