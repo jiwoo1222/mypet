@@ -334,16 +334,8 @@ public class StudyPet {
     static void rebuildDdayMenu() {
         ddayMenu.removeAll();
         List<String[]> list = ddays();
-        if (list.isEmpty()) {
-            JMenuItem empty = new JMenuItem("(디데이가 없어요)");
-            empty.setEnabled(false);
-            ddayMenu.add(empty);
-        }
-        for (String[] d : list) {
-            JMenuItem item = new JMenuItem(ddayLabel(d));
-            item.addActionListener(e -> showBubble(ddayLabel(d), 4));
-            ddayMenu.add(item);
-        }
+        if (list.isEmpty()) addDisabled(ddayMenu, "(디데이가 없어요)");
+        for (String[] d : list) addItem(ddayMenu, ddayLabel(d), () -> showBubble(ddayLabel(d), 4));
         ddayMenu.addSeparator();
         addItem(ddayMenu, "디데이 전부 보기", () -> showBubble(allDdayText(), 6));
         addItem(ddayMenu, "디데이 추가...", StudyPet::addDday);
@@ -614,6 +606,13 @@ public class StudyPet {
         parent.add(item);
     }
 
+    /** 누를 수 없는 회색 안내 항목 (목록이 비었을 때) */
+    static void addDisabled(JMenu parent, String label) {
+        JMenuItem item = new JMenuItem(label);
+        item.setEnabled(false);
+        parent.add(item);
+    }
+
     // =====================================================
     //  10. 캐릭터 고르기
     // =====================================================
@@ -660,11 +659,7 @@ public class StudyPet {
         characterMenu.add(basic);
 
         File[] files = findCharacterFiles();
-        if (files.length == 0) {
-            JMenuItem empty = new JMenuItem("(다운로드 폴더에 GIF/PNG가 없어요)");
-            empty.setEnabled(false);
-            characterMenu.add(empty);
-        }
+        if (files.length == 0) addDisabled(characterMenu, "(다운로드 폴더에 GIF/PNG가 없어요)");
         for (File f : files) {
             String path = f.getAbsolutePath();
             JRadioButtonMenuItem item = new JRadioButtonMenuItem(nameWithoutExt(f), currentCharacter.equals(path));
@@ -673,9 +668,7 @@ public class StudyPet {
         }
 
         characterMenu.addSeparator();
-        JMenuItem pick = new JMenuItem("다운로드 폴더에서 직접 고르기...");
-        pick.addActionListener(e -> pickCharacterFile());
-        characterMenu.add(pick);
+        addItem(characterMenu, "다운로드 폴더에서 직접 고르기...", StudyPet::pickCharacterFile);
     }
 
     static void chooseCharacter(String path) {
@@ -927,11 +920,7 @@ public class StudyPet {
         todoMenu.setText(left > 0 ? "할 일 (" + left + ")" : "할 일");
 
         List<String> items = listOf("todos");
-        if (items.isEmpty()) {
-            JMenuItem empty = new JMenuItem("(할 일이 없어요)");
-            empty.setEnabled(false);
-            todoMenu.add(empty);
-        }
+        if (items.isEmpty()) addDisabled(todoMenu, "(할 일이 없어요)");
         for (int i = 0; i < items.size(); i++) {
             String item = items.get(i);
             final int index = i;
