@@ -820,37 +820,35 @@ public class StudyPet {
     //  11-B. 집중 기록 (오늘 몇 번 / 몇 분, 연속 며칠)
     // =====================================================
 
+    static String statKey(LocalDate date) {
+        return "stat." + date;
+    }
+
+    /** 그 날 기록 {횟수, 분} (기록이 없거나 망가졌으면 {0, 0}) */
+    static int[] readStat(LocalDate date) {
+        String[] v = get(statKey(date)).split(",");
+        if (v.length != 2) return new int[] { 0, 0 };
+        try {
+            return new int[] { Integer.parseInt(v[0]), Integer.parseInt(v[1]) };
+        } catch (NumberFormatException e) {
+            return new int[] { 0, 0 };
+        }
+    }
+
     /** 집중 한 번 끝났을 때 기록에 더하기 */
     static void addFocusRecord(int minutes) {
-        String key = "stat." + LocalDate.now();
-        String[] old = get(key).split(",");
-        int count = 0, total = 0;
-        if (old.length == 2) {
-            try {
-                count = Integer.parseInt(old[0]);
-                total = Integer.parseInt(old[1]);
-            } catch (NumberFormatException e) { }
-        }
-        set(key, (count + 1) + "," + (total + minutes));
+        LocalDate today = LocalDate.now();
+        int[] old = readStat(today);
+        set(statKey(today), (old[0] + 1) + "," + (old[1] + minutes));
     }
 
     /** 그 날 집중 횟수 (기록이 없으면 0) */
     static int focusCountOf(LocalDate date) {
-        String[] v = get("stat." + date).split(",");
-        try {
-            return v.length == 2 ? Integer.parseInt(v[0]) : 0;
-        } catch (NumberFormatException e) {
-            return 0;
-        }
+        return readStat(date)[0];
     }
 
     static int focusMinutesOf(LocalDate date) {
-        String[] v = get("stat." + date).split(",");
-        try {
-            return v.length == 2 ? Integer.parseInt(v[1]) : 0;
-        } catch (NumberFormatException e) {
-            return 0;
-        }
+        return readStat(date)[1];
     }
 
     static String statText() {
