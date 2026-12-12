@@ -365,17 +365,15 @@ public class StudyPet {
     //  6. 입력창 도우미 (항상 맨 위에 떠요)
     // =====================================================
 
+    static final String APP_TITLE = "공부메이트";
+
     /** 글자 입력받기. 취소하면 null. choices를 주면 목록에서 고르는 창이 돼요 */
     static String ask(String message, String initial, Object[] choices) {
         JOptionPane pane = new JOptionPane(message, JOptionPane.QUESTION_MESSAGE, JOptionPane.OK_CANCEL_OPTION);
         pane.setWantsInput(true);
         if (choices != null) pane.setSelectionValues(choices);
         pane.setInitialSelectionValue(initial);
-
-        JDialog dialog = pane.createDialog("공부메이트");
-        dialog.setAlwaysOnTop(true);
-        dialog.setVisible(true);
-        dialog.dispose();
+        showOnTop(pane);
 
         Object clicked = pane.getValue();
         if (!(clicked instanceof Integer) || (Integer) clicked != JOptionPane.OK_OPTION) return null;
@@ -395,8 +393,12 @@ public class StudyPet {
     }
 
     static void info(String message) {
-        JOptionPane pane = new JOptionPane(message, JOptionPane.INFORMATION_MESSAGE);
-        JDialog dialog = pane.createDialog("공부메이트");
+        showOnTop(new JOptionPane(message, JOptionPane.INFORMATION_MESSAGE));
+    }
+
+    /** 대화창을 항상 맨 위에 띄우고, 닫힐 때까지 기다려요 */
+    static void showOnTop(JOptionPane pane) {
+        JDialog dialog = pane.createDialog(APP_TITLE);
         dialog.setAlwaysOnTop(true);
         dialog.setVisible(true);
         dialog.dispose();
