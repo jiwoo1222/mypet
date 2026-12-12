@@ -136,7 +136,10 @@ public class StudyPet {
     static LocalDate periodsDate;                   // 그 시간표가 언제 것인지
     static int lastNoticedPeriod = -1;              // 같은 교시를 두 번 알리지 않게
 
-    static String mode = "IDLE";     // IDLE(대기) / FOCUS(집중) / BREAK(휴식)
+    /** 뽀모도로 상태: 대기 / 집중 / 휴식 */
+    enum Mode { IDLE, FOCUS, BREAK }
+
+    static Mode mode = Mode.IDLE;
     static int secondsLeft = 0;      // 남은 시간(초)
 
     static Image characterImage;     // 지금 캐릭터 그림 (null이면 기본 동글이)
@@ -494,7 +497,7 @@ public class StudyPet {
 
         int petCenterX = petWindow.getX() + petWindow.getWidth() / 2;
         // 시간표시(알약) 자리는 대기 중엔 비어 있으니 조금 더 가깝게 붙여요
-        int anchorY = petWindow.getY() + (mode.equals("IDLE") ? 30 : 0);
+        int anchorY = petWindow.getY() + (mode == Mode.IDLE ? 30 : 0);
 
         int x = petCenterX - bs.width / 2;
         x = Math.max(0, Math.min(x, screen.width - bs.width));   // 화면 밖으로 안 나가게
@@ -518,14 +521,14 @@ public class StudyPet {
         JMenuItem start = new JMenuItem("뽀모도로 시작");
         start.addActionListener(e -> {
             playSound(true);
-            startMode("FOCUS", focusMin());
+            startMode(Mode.FOCUS, focusMin());
             bubbleWindow.setVisible(false);          // 타이머 중에는 말풍선 없이 조용히!
         });
 
         JMenuItem stop = new JMenuItem("뽀모도로 중지");
         stop.addActionListener(e -> {
             pomoTimer.stop();
-            mode = "IDLE";
+            mode = Mode.IDLE;
             petPanel.repaint();
             showBubble("중지했어요. 수고했어요!", 3);
         });
@@ -736,20 +739,20 @@ public class StudyPet {
 
             if (secondsLeft <= 0) {
                 // 말풍선은 띄우지 않아요. 대신 소리로 알려주고 시간표시 색이 바뀌어요
-                if (mode.equals("FOCUS")) {            // 집중 끝 -> 휴식
+                if (mode == Mode.FOCUS) {            // 집중 끝 -> 휴식
                     addFocusRecord(focusMin());        // 집중 한 번 완료! 기록에 남겨요
                     playSound(false);                  // 내려가는 소리 = 쉬는 시간
-                    startMode("BREAK", breakMin());
+                    startMode(Mode.BREAK, breakMin());
                 } else {                               // 휴식 끝 -> 다시 집중
                     playSound(true);                   // 올라가는 소리 = 집중 시작
-                    startMode("FOCUS", focusMin());
+                    startMode(Mode.FOCUS, focusMin());
                 }
             }
             petPanel.repaint();
         });
     }
 
-    static void startMode(String newMode, int minutes) {
+    static void startMode(Mode newMode, int minutes) {
         mode = newMode;
         secondsLeft = minutes * 60;
         pomoTimer.restart();
@@ -1363,8 +1366,8 @@ public class StudyPet {
             g2.translate(0, 8);
             // 몸 색: 대기=노랑, 집중=분홍, 휴식=하늘색
             Color body;
-            if (mode.equals("FOCUS")) body = new Color(255, 190, 190);
-            else if (mode.equals("BREAK")) body = new Color(190, 230, 255);
+            if (mode == Mode.FOCUS) body = new Color(255, 190, 190);
+            else if (mode == Mode.BREAK) body = new Color(190, 230, 255);
             else body = new Color(255, 230, 150);
 
             g2.setColor(body);
@@ -1374,7 +1377,7 @@ public class StudyPet {
             g2.drawOval(15, 35, 90, 90);
 
             // 눈: 집중할 땐 진지한 선, 아닐 땐 동그란 눈
-            if (mode.equals("FOCUS")) {
+            if (mode == Mode.FOCUS) {
                 g2.drawLine(38, 78, 52, 78);
                 g2.drawLine(68, 78, 82, 78);
             } else {
@@ -1401,7 +1404,7 @@ public class StudyPet {
 
         /** 남은 시간 표시: 도트(픽셀) 숫자 (집중/휴식 중일 때만) */
         void drawTimer(Graphics2D g0) {
-            if (mode.equals("IDLE")) return;
+            if (mode == Mode.IDLE) return;
             Graphics2D g2 = (Graphics2D) g0.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);  // 도트는 또렷하게
 
@@ -1417,7 +1420,7 @@ public class StudyPet {
             int y0 = 3;
 
             // 집중=빨강, 휴식=파랑
-            boolean focus = mode.equals("FOCUS");
+            boolean focus = mode == Mode.FOCUS;
             Color border = focus ? new Color(110, 25, 40) : new Color(25, 55, 120);
             Color back = focus ? new Color(215, 70, 85) : new Color(70, 140, 225);
             Color light = focus ? new Color(255, 150, 160) : new Color(160, 205, 255);
