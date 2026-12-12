@@ -617,13 +617,22 @@ public class StudyPet {
     //  10. 캐릭터 고르기
     // =====================================================
 
+    /** 지금 실행 중인 jar 파일 (또는 classes 폴더). 못 찾으면 null */
+    static File codeLocation() {
+        try {
+            return new File(StudyPet.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** 프로그램 파일이 있는 폴더 (fonts 폴더를 찾을 때 써요) */
     static File appFolder() {
-        try {
-            File here = new File(StudyPet.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        File here = codeLocation();
+        if (here != null) {
             File folder = here.isDirectory() ? here : here.getParentFile();
             if (folder != null) return folder;
-        } catch (Exception e) { }
+        }
         return new File(".");
     }
 
@@ -1068,10 +1077,8 @@ public class StudyPet {
 
     /** jar로 실행 중일 때만 자동 실행을 등록할 수 있어요 */
     static File runningJar() {
-        try {
-            File f = new File(StudyPet.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-            if (f.isFile() && f.getName().toLowerCase().endsWith(".jar")) return f;
-        } catch (Exception e) { }
+        File f = codeLocation();
+        if (f != null && f.isFile() && f.getName().toLowerCase().endsWith(".jar")) return f;
         return null;
     }
 
