@@ -112,6 +112,15 @@ public class StudyPet {
         }
     }
 
+    /** "on"/"off" 로 저장하는 설정 (기본은 켜짐) */
+    static boolean isOn(String key) {
+        return !get(key).equals("off");
+    }
+
+    static void setOn(String key, boolean on) {
+        set(key, on ? "on" : "off");
+    }
+
     static int focusMin() { return getInt("focusMin", 25); }
     static int breakMin() { return getInt("breakMin", 5); }
 
@@ -555,14 +564,14 @@ public class StudyPet {
 
         soundItem = new JCheckBoxMenuItem("알림 소리", soundOn());
         soundItem.addActionListener(e -> {
-            set("sound", soundItem.isSelected() ? "on" : "off");
+            setOn("sound", soundItem.isSelected());
             if (soundItem.isSelected()) playSound(true);
         });
         setting.add(soundItem);
 
         classNoticeItem = new JCheckBoxMenuItem("다음 교시 알림", classNoticeOn());
         classNoticeItem.addActionListener(e ->
-                set("classNotice", classNoticeItem.isSelected() ? "on" : "off"));
+                setOn("classNotice", classNoticeItem.isSelected()));
         setting.add(classNoticeItem);
 
         autoStartItem = new JCheckBoxMenuItem("윈도우 시작할 때 자동 실행", autoStartOn());
@@ -776,7 +785,7 @@ public class StudyPet {
     // =====================================================
     //  11-A. 알림 소리 (삐- 소리를 직접 만들어서 내요)
     // =====================================================
-    static boolean soundOn() { return !get("sound").equals("off"); }
+    static boolean soundOn() { return isOn("sound"); }
 
     /** 올라가는 소리(집중 시작) / 내려가는 소리(쉬는 시간) */
     static void playSound(boolean up) {
@@ -939,7 +948,7 @@ public class StudyPet {
     // =====================================================
     //  11-D. 다음 교시 알림 (쉬는 시간에 미리 알려줘요)
     // =====================================================
-    static boolean classNoticeOn() { return !get("classNotice").equals("off"); }
+    static boolean classNoticeOn() { return isOn("classNotice"); }
 
     static void makeClassTimer() {
         classTimer = new Timer(30 * 1000, e -> checkNextClass());   // 30초마다 확인
