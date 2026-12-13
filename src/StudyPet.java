@@ -245,15 +245,21 @@ public class StudyPet {
         saveList("ddays", items);
     }
 
+    /** 저장된 한 줄 "이름|날짜" -> {이름, 날짜}. 망가진 줄이면 null */
+    static String[] parseDdayItem(String item) {
+        int bar = item.lastIndexOf('|');
+        if (bar < 0) return null;
+        LocalDate date = parseDate(item.substring(bar + 1));
+        if (date == null) return null;
+        return new String[] { item.substring(0, bar), date.toString() };
+    }
+
     /** 디데이 하나 = {이름, 날짜} */
     static List<String[]> ddays() {
         List<String[]> out = new ArrayList<>();
         for (String item : listOf("ddays")) {
-            int bar = item.lastIndexOf('|');
-            if (bar < 0) continue;
-            LocalDate date = parseDate(item.substring(bar + 1));
-            if (date == null) continue;
-            out.add(new String[] { item.substring(0, bar), date.toString() });
+            String[] dday = parseDdayItem(item);
+            if (dday != null) out.add(dday);
         }
         // 가까운 날짜가 먼저 (지난 것은 뒤로)
         out.sort((a, b) -> {
@@ -321,12 +327,7 @@ public class StudyPet {
 
         String[] gone = list.get(Arrays.asList(labels).indexOf(picked));
         List<String> items = listOf("ddays");
-        items.removeIf(item -> {
-            int bar = item.lastIndexOf('|');
-            if (bar < 0) return false;
-            LocalDate d = parseDate(item.substring(bar + 1));
-            return item.substring(0, bar).equals(gone[0]) && d != null && d.toString().equals(gone[1]);
-        });
+        items.removeIf(item -> Arrays.equals(parseDdayItem(item), gone));
         saveList("ddays", items);
         showBubble("'" + gone[0] + "' 디데이를 지웠어요", 3);
     }
