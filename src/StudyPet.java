@@ -18,6 +18,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
 import java.util.TreeMap;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.*;
 import javax.sound.sampled.*;
@@ -981,14 +982,12 @@ public class StudyPet {
     }
 
     static void noticeNextClass(int period) {
-        new Thread(() -> {
+        runInBackground(() -> {
             TreeMap<Integer, String> periods = todayPeriodsCached();
-            if (periods == null) return;
+            if (periods == null) return null;
             String subject = periods.get(period);
-            if (subject == null || subject.isEmpty()) return;
-            SwingUtilities.invokeLater(() ->
-                    showBubble("다음은 " + subject + "이에요\n(" + period + "교시, " + NEXT_CLASS_NOTICE_MIN + "분 뒤)", 6));
-        }).start();
+            return subject == null || subject.isEmpty() ? null : subject;
+        }, subject -> showBubble("다음은 " + subject + "이에요\n(" + period + "교시, " + NEXT_CLASS_NOTICE_MIN + "분 뒤)", 6));
     }
 
     /** 오늘 시간표를 한 번만 받아와서 저장해 두고 씁니다 */
@@ -1143,9 +1142,17 @@ public class StudyPet {
             return;
         }
         showBubble("불러오는 중...", 2);
+        runInBackground(job, result -> showBubble(result, 8));
+    }
+
+    /**
+     * 오래 걸리는 일(job)은 따로 스레드에서 하고, 결과는 화면 스레드에서 onDone 으로 받아요.
+     * job 이 null 을 돌려주면 onDone 은 부르지 않아요
+     */
+    static <T> void runInBackground(Supplier<T> job, Consumer<T> onDone) {
         new Thread(() -> {
-            String result = job.get();
-            SwingUtilities.invokeLater(() -> showBubble(result, 8));
+            T result = job.get();
+            if (result != null) SwingUtilities.invokeLater(() -> onDone.accept(result));
         }).start();
     }
 
