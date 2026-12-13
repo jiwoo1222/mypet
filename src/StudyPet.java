@@ -723,7 +723,7 @@ public class StudyPet {
             int w = icon.getIconWidth();
             int h = icon.getIconHeight();
             if (w > 0 && h > 0) {
-                double scale = Math.min(1.0, Math.min(220.0 / w, 170.0 / h));   // 너무 크면 줄이기
+                double scale = Math.min(1.0, Math.min((double) CHAR_MAX_W / w, (double) CHAR_MAX_H / h));   // 너무 크면 줄이기
                 drawW = (int) Math.round(w * scale);
                 drawH = (int) Math.round(h * scale);
                 characterImage = icon.getImage();
@@ -736,8 +736,8 @@ public class StudyPet {
 
     /** 캐릭터 크기에 맞게 펫 창 크기 조절 (발 위치는 그대로) */
     static void applyPetSize() {
-        int w = characterImage == null ? 120 : Math.max(drawW, 100);
-        int h = characterImage == null ? 148 : drawH + 38;
+        int w = characterImage == null ? BLOB_W : Math.max(drawW, 100);
+        int h = characterImage == null ? BLOB_H : drawH + 38;
         int bottom = petWindow.getY() + petWindow.getHeight();
         petPanel.setPreferredSize(new Dimension(w, h));
         petWindow.pack();
@@ -1323,19 +1323,27 @@ public class StudyPet {
     // =====================================================
     //  14. 펫 그림 그리기
     // =====================================================
+
+    /** 기본 동글이일 때 펫 창 크기 */
+    static final int BLOB_W = 120, BLOB_H = 148;
+    /** 캐릭터 그림 최대 크기 (이보다 크면 줄여요) */
+    static final int CHAR_MAX_W = 220, CHAR_MAX_H = 170;
+
+    /** 이전 그림 지우기 (투명 창에서 잔상이 남지 않게) */
+    static void clearTransparent(Graphics2D g2, JComponent c) {
+        g2.setComposite(AlphaComposite.Clear);
+        g2.fillRect(0, 0, c.getWidth(), c.getHeight());
+        g2.setComposite(AlphaComposite.SrcOver);
+    }
     static class PetPanel extends JPanel {
         PetPanel() {
             setOpaque(false);                              // 배경 투명
-            setPreferredSize(new Dimension(120, 148));
+            setPreferredSize(new Dimension(BLOB_W, BLOB_H));
         }
 
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
-
-            // 이전 그림 지우기 (투명 창에서 잔상이 남지 않게)
-            g2.setComposite(AlphaComposite.Clear);
-            g2.fillRect(0, 0, getWidth(), getHeight());
-            g2.setComposite(AlphaComposite.SrcOver);
+            clearTransparent(g2, this);
 
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
@@ -1544,11 +1552,7 @@ public class StudyPet {
 
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
-
-            // 이전 그림 지우기 (투명 창 잔상 방지)
-            g2.setComposite(AlphaComposite.Clear);
-            g2.fillRect(0, 0, getWidth(), getHeight());
-            g2.setComposite(AlphaComposite.SrcOver);
+            clearTransparent(g2, this);
 
             int w = getWidth();
             int h = getHeight();
