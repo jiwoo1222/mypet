@@ -1122,6 +1122,15 @@ public class StudyPet {
         return !OFFICE_CODE.isEmpty() && !SCHOOL_CODE.isEmpty();
     }
 
+    /** 값이 비어 있으면 기본값을 써요 */
+    static String orDefault(String value, String fallback) {
+        return value.isEmpty() ? fallback : value;
+    }
+
+    static String grade()      { return orDefault(GRADE, "1"); }
+    static String classNum()   { return orDefault(CLASS_NUM, "1"); }
+    static String schoolType() { return orDefault(SCHOOL_TYPE, "his"); }
+
     // =====================================================
     //  13. NEIS에서 급식 / 시간표 받아오기
     // =====================================================
@@ -1233,14 +1242,10 @@ public class StudyPet {
     /** 그 날 시간표를 교시별로 받아오기. 실패하면 null */
     static TreeMap<Integer, String> fetchPeriods(String ymdText) {
         try {
-            String grade = GRADE.isEmpty() ? "1" : GRADE;
-            String classNum = CLASS_NUM.isEmpty() ? "1" : CLASS_NUM;
-            String type = SCHOOL_TYPE.isEmpty() ? "his" : SCHOOL_TYPE;
-
-            String url = neisUrl(type + "Timetable", "&pSize=20")
+            String url = neisUrl(schoolType() + "Timetable", "&pSize=20")
                     + "&ALL_TI_YMD=" + ymdText
-                    + "&GRADE=" + grade
-                    + "&CLASS_NM=" + classNum;
+                    + "&GRADE=" + grade()
+                    + "&CLASS_NM=" + classNum();
 
             // 교시 순서대로 정렬해서 모으기 (TreeMap = 자동 정렬)
             TreeMap<Integer, String> periods = new TreeMap<>();
@@ -1263,9 +1268,7 @@ public class StudyPet {
         if (periods == null) return "시간표를 불러오지 못했어요\n(인터넷 / 설정을 확인해 주세요)";
         if (periods.isEmpty()) return "오늘은 시간표 정보가 없어요";
 
-        String grade = GRADE.isEmpty() ? "1" : GRADE;
-        String classNum = CLASS_NUM.isEmpty() ? "1" : CLASS_NUM;
-        StringBuilder sb = new StringBuilder("오늘 시간표 (" + grade + "-" + classNum + ")\n");
+        StringBuilder sb = new StringBuilder("오늘 시간표 (" + grade() + "-" + classNum() + ")\n");
         for (var entry : periods.entrySet()) {
             sb.append(entry.getKey()).append("교시  ").append(entry.getValue()).append("\n");
         }
