@@ -1154,6 +1154,13 @@ public class StudyPet {
         return API_KEY.isEmpty() ? "" : "&KEY=" + API_KEY;
     }
 
+    /** NEIS 주소 앞부분 (서비스 이름 + 인증키 + 교육청/학교 코드). 뒤에 조건만 붙이면 돼요 */
+    static String neisUrl(String service, String options) {
+        return "https://open.neis.go.kr/hub/" + service + "?Type=json" + options + keyPart()
+                + "&ATPT_OFCDC_SC_CODE=" + OFFICE_CODE
+                + "&SD_SCHUL_CODE=" + SCHOOL_CODE;
+    }
+
     /** 결과 글자를 "한 줄(row) 단위"로 쪼개기 */
     static String[] splitRows(String body) {
         return body.split("(?=\\{\"ATPT_OFCDC_SC_CODE\")");
@@ -1208,9 +1215,7 @@ public class StudyPet {
     /** 급식 한 끼 가져오기 (1=아침, 2=점심, 3=저녁). 정보가 없으면 "", 실패하면 null */
     static String mealOf(LocalDate date, String mealCode) {
         try {
-            String url = "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json" + keyPart()
-                    + "&ATPT_OFCDC_SC_CODE=" + OFFICE_CODE
-                    + "&SD_SCHUL_CODE=" + SCHOOL_CODE
+            String url = neisUrl("mealServiceDietInfo", "")
                     + "&MLSV_YMD=" + ymd(date)
                     + "&MMEAL_SC_CODE=" + mealCode;
 
@@ -1232,9 +1237,7 @@ public class StudyPet {
             String classNum = CLASS_NUM.isEmpty() ? "1" : CLASS_NUM;
             String type = SCHOOL_TYPE.isEmpty() ? "his" : SCHOOL_TYPE;
 
-            String url = "https://open.neis.go.kr/hub/" + type + "Timetable?Type=json&pSize=20" + keyPart()
-                    + "&ATPT_OFCDC_SC_CODE=" + OFFICE_CODE
-                    + "&SD_SCHUL_CODE=" + SCHOOL_CODE
+            String url = neisUrl(type + "Timetable", "&pSize=20")
                     + "&ALL_TI_YMD=" + ymdText
                     + "&GRADE=" + grade
                     + "&CLASS_NM=" + classNum;
@@ -1274,9 +1277,7 @@ public class StudyPet {
         try {
             LocalDate from = LocalDate.now();
             LocalDate to = from.plusDays(60);
-            String url = "https://open.neis.go.kr/hub/SchoolSchedule?Type=json&pSize=100" + keyPart()
-                    + "&ATPT_OFCDC_SC_CODE=" + OFFICE_CODE
-                    + "&SD_SCHUL_CODE=" + SCHOOL_CODE
+            String url = neisUrl("SchoolSchedule", "&pSize=100")
                     + "&AA_FROM_YMD=" + ymd(from)
                     + "&AA_TO_YMD=" + ymd(to);
 
